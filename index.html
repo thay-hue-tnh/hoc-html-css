@@ -80,7 +80,7 @@
   <h1>Học HTML - CSS</h1>
   <p>Vượt 16 màn, tự tay viết code và xem trang web của mình hiện ra ngay!</p>
   <p>Theo chương trình Tin học 12 — Kết nối tri thức, định hướng Tin học ứng dụng</p>
-  <span class="note">Không cần đăng nhập • Điền họ tên, lớp, trường rồi làm bài • Kết quả gửi về cho giáo viên (kết quả tham khảo)</span>
+  <span class="note">Không cần đăng nhập • Điền họ tên, lớp, trường rồi làm bài • Kết quả tự động cập nhật về cho giáo viên (kết quả tham khảo)</span>
   <p style="text-align:left">Thầy Phan Thiện Huệ · SĐT: 0382168232 · Email: thayhuetnh@gmail.com</p>
 </header>
 
@@ -91,9 +91,8 @@
       <label>Họ tên <input id="hs-ten" type="text" autocomplete="name" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></label>
       <label>Lớp <input id="hs-lop" type="text" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;width:110px"></label>
       <label>Trường <input id="hs-truong" type="text" autocomplete="organization" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></label>
-      <button class="act primary" id="btn-send" type="button">Gửi kết quả cho giáo viên</button>
     </div>
-    <p id="send-status" style="margin:8px 0 0;color:#475569">Điền họ tên, lớp, trường trước khi làm. Hoàn thành đủ 16 màn, kết quả tự gửi; em cũng có thể bấm nút gửi bất cứ lúc nào. Kết quả tham khảo, giáo viên duyệt lại.</p>
+    <p id="send-status" style="margin:8px 0 0;color:#475569">Điền họ tên, lớp, trường trước khi làm. Kết quả tự động cập nhật về cho giáo viên khi em chọn màn và mỗi khi em qua màn mới. Kết quả tham khảo, giáo viên duyệt lại.</p>
   </div>
 
   <div class="scorebar">
@@ -356,7 +355,7 @@ function renderMap(){
       '<span class="bai">'+lv.bai+'</span>'+
       '<span class="ten">'+(i>=state.unlocked?"🔒 ":state.passed.has(i)?"✅ ":"")+lv.ten+'</span>'+
       '<span class="stars">'+"★".repeat(st)+"☆".repeat(3-st)+'</span>';
-    b.onclick=()=>loadLevel(i,true);
+    b.onclick=()=>{ loadLevel(i,true); scheduleAutoSend(); };
     map.appendChild(b);
   });
   const totalStars=Object.values(state.stars).reduce((a,b)=>a+b,0);
@@ -418,8 +417,9 @@ $("btn-check").onclick=()=>{ if(!identityOk()) return;
   if(allOk){
     const hints=state.hintsUsed[i]||0;
     const stars=hints===0?3:hints===1?2:1;
-    if(!state.passed.has(i)||stars>(state.stars[i]||0)) state.stars[i]=stars;
-    state.passed.add(i); if(state.passed.size===LEVELS.length) setTimeout(()=>sendResult(true),300);
+    const tienTrinhMoi=!state.passed.has(i)||stars>(state.stars[i]||0);
+    if(tienTrinhMoi) state.stars[i]=stars;
+    state.passed.add(i); if(tienTrinhMoi) scheduleAutoSend();
     if(i+1<LEVELS.length) state.unlocked=Math.max(state.unlocked,i+2);
     fb.className="ok";
     fb.innerHTML='<span class="confetti">🎉</span> <b>Xuất sắc! Em đã qua màn '+(i+1)+' và nhận '+"★".repeat(stars)+'</b>'+list+
@@ -445,10 +445,10 @@ $("btn-hint").onclick=()=>{
 };
 
 $("btn-reset").onclick=()=>{ loadLevel(state.current); };
-$("btn-next").onclick=()=>{ if(state.current+1<LEVELS.length) loadLevel(state.current+1,true); };
+$("btn-next").onclick=()=>{ if(state.current+1<LEVELS.length){ loadLevel(state.current+1,true); scheduleAutoSend(); } };
 
 /* ---------- Gửi kết quả về Google Sheet của giáo viên ---------- */
-const SHEET_URL = "https://script.google.com/macros/s/AKfycbxX0Yx_ejSnCxH56i3pwbIc2-bxGGN032dVqaoE9YmYxMK4M1dCdUOhGlPnzRLcwPs/exec"; // Thầy dán URL /exec của Apps Script vào đây
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxtLijPV9IEL39kdwztPedCTfOzwnDc79Xu5foXlj-1LuB2lvhQhY4_O3NRybZGAa4W/exec"; // Thầy dán URL /exec của Apps Script vào đây
 const startTime = Date.now();
 let lastSentSignature = "";
 function identityOk(){
@@ -456,7 +456,23 @@ function identityOk(){
   if(!ten||!lop||!truong){ $("send-status").textContent="Em điền họ tên, lớp và trường trước khi làm bài nhe."; (!ten?$("hs-ten"):!lop?$("hs-lop"):$("hs-truong")).focus(); return null; }
   return {ten,lop,truong};
 }
+let sendTimer=null, sending=false, sendPending=false;
+function hasProgress(){ return state.passed.size>0; }
+function identityFilled(){
+  return $("hs-ten").value.trim()&&$("hs-lop").value.trim()&&$("hs-truong").value.trim();
+}
+/* Tự động cập nhật kết quả: gộp các thay đổi dồn dập, chờ 1,5 giây sau thay đổi cuối mới gửi */
+function scheduleAutoSend(){
+  if(!hasProgress()) return;
+  if(!identityFilled()){
+    $("send-status").textContent="Em điền họ tên, lớp và trường để kết quả tự động cập nhật về cho giáo viên nhe.";
+    return;
+  }
+  clearTimeout(sendTimer);
+  sendTimer=setTimeout(()=>sendResult(true),1500);
+}
 async function sendResult(auto){
+  if(sending){ sendPending=true; return false; }
   const id=identityOk(); if(!id) return false;
   const totalStars=Object.values(state.stars).reduce((a,b)=>a+b,0);
   const detail=LEVELS.map((lv,i)=>"Màn "+(i+1)+":"+(state.passed.has(i)?("đạt "+(state.stars[i]||0)+" sao"):"chưa đạt")).join("; ");
@@ -465,18 +481,24 @@ async function sendResult(auto){
     thoiGianGiay:Math.round((Date.now()-startTime)/1000),chiTiet:detail,
     thoiDiem:new Date().toISOString(),tuDong:!!auto};
   const sig=JSON.stringify([id.ten,id.lop,id.truong,payload.soManDaQua,payload.diem,payload.sao,detail]);
-  if(sig===lastSentSignature){ $("send-status").textContent="Kết quả này đã gửi rồi, em làm thêm để cải thiện điểm rồi gửi lại nhe."; return true; }
+  if(sig===lastSentSignature) return true;
   if(!SHEET_URL.startsWith("https://")){ $("send-status").textContent="Trang chưa gắn địa chỉ nhận kết quả, em báo giáo viên nhe."; return false; }
-  $("btn-send").disabled=true; $("send-status").textContent="Đang gửi kết quả...";
+  sending=true; $("send-status").textContent="Đang cập nhật kết quả về cho giáo viên...";
   try{
     await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
     lastSentSignature=sig;
-    $("send-status").textContent="Đã gửi kết quả: "+payload.soManDaQua+"/16 màn, "+payload.diem+" điểm, "+payload.sao+" sao. Kết quả tham khảo, giáo viên duyệt lại.";
+    $("send-status").textContent="Đã cập nhật kết quả: "+payload.soManDaQua+"/16 màn, "+payload.diem+" điểm, "+payload.sao+" sao. Kết quả tham khảo, giáo viên duyệt lại.";
     return true;
-  }catch(e){ $("send-status").textContent="Chưa gửi được, em kiểm tra mạng rồi bấm gửi lại nhe."; return false; }
-  finally{ $("btn-send").disabled=false; }
+  }catch(e){
+    $("send-status").textContent="Chưa cập nhật được kết quả, em kiểm tra mạng nhe. Kết quả sẽ tự gửi lại khi em chọn màn hoặc qua màn tiếp theo.";
+    return false;
+  }finally{
+    sending=false;
+    if(sendPending){ sendPending=false; scheduleAutoSend(); }
+  }
 }
-$("btn-send").onclick=()=>sendResult(false);
+/* Điền đủ thông tin sau khi đã có tiến trình thì tự cập nhật luôn */
+["hs-ten","hs-lop","hs-truong"].forEach(id=>$(id).addEventListener("change",scheduleAutoSend));
 
 loadLevel(0);
 </script>
