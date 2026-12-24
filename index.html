@@ -17,16 +17,16 @@
   .progress{flex:1;min-width:180px;height:14px;background:#e5eaf5;border-radius:999px;overflow:hidden}
   .progress>div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .4s}
   h2.section{margin:14px 0 10px;font-size:20px}
-  .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-  .level-btn{border:2px solid #dbe4f5;background:#fff;border-radius:14px;padding:12px 10px;cursor:pointer;text-align:left;font-family:inherit;transition:.15s}
+  .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:stretch}
+  .level-btn{display:flex;flex-direction:column;align-items:flex-start;height:100%;border:2px solid #dbe4f5;background:#fff;border-radius:14px;padding:12px 10px;cursor:pointer;text-align:left;font-family:inherit;transition:.15s}
   .level-btn:hover:not(:disabled){border-color:#2563eb;transform:translateY(-2px)}
   .level-btn:disabled{opacity:.45;cursor:not-allowed}
   .level-btn.current{border-color:#7c3aed;background:#f5f0ff}
   .level-btn .num{display:inline-block;background:#2563eb;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
   .level-btn.done .num{background:#16a34a}
   .level-btn .bai{display:block;color:#64748b;font-size:12.5px;margin:6px 0 2px}
-  .level-btn .ten{display:block;font-weight:700;font-size:15px}
-  .level-btn .stars{color:#f59e0b;font-size:15px;letter-spacing:2px}
+  .level-btn .ten{display:block;font-weight:700;font-size:15px;line-height:1.35;min-height:2.7em}
+  .level-btn .stars{color:#f59e0b;font-size:15px;letter-spacing:2px;margin-top:auto;padding-top:4px}
   .play{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;margin-top:16px;align-items:stretch}
   @media(min-width:901px){
     .play .card{display:flex;flex-direction:column}
