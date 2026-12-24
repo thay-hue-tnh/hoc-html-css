@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Học HTML - CSS | Tin học 12</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:linear-gradient(135deg,#eef6ff,#fdf4ff);color:#1f2a44}
+  header{background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;padding:18px 20px;text-align:center}
+  header h1{margin:0 0 6px;font-size:28px}
+  header p{margin:2px 0;font-size:15px}
+  .note{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);border-radius:999px;padding:4px 14px;margin-top:8px;font-size:14px}
+  .wrap{max-width:1440px;margin:0 auto;padding:16px}
+  .scorebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 2px 10px rgba(30,50,100,.08);margin-bottom:14px}
+  .scorebar b{font-size:18px}
+  .progress{flex:1;min-width:180px;height:14px;background:#e5eaf5;border-radius:999px;overflow:hidden}
+  .progress>div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .4s}
+  h2.section{margin:14px 0 10px;font-size:20px}
+  .map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .level-btn{border:2px solid #dbe4f5;background:#fff;border-radius:14px;padding:12px 10px;cursor:pointer;text-align:left;font-family:inherit;transition:.15s}
+  .level-btn:hover:not(:disabled){border-color:#2563eb;transform:translateY(-2px)}
+  .level-btn:disabled{opacity:.45;cursor:not-allowed}
+  .level-btn.current{border-color:#7c3aed;background:#f5f0ff}
+  .level-btn .num{display:inline-block;background:#2563eb;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+  .level-btn.done .num{background:#16a34a}
+  .level-btn .bai{display:block;color:#64748b;font-size:12.5px;margin:6px 0 2px}
+  .level-btn .ten{display:block;font-weight:700;font-size:15px}
+  .level-btn .stars{color:#f59e0b;font-size:15px;letter-spacing:2px}
+  .play{display:grid;grid-template-columns:1fr 1.2fr;gap:14px;margin-top:16px;align-items:stretch}
+  @media(min-width:901px){
+    .play .card{display:flex;flex-direction:column}
+    .play textarea{flex:1}
+    .result-sample{margin-bottom:10px;padding:8px 12px}
+    #sample-preview{height:190px;min-height:0;margin-top:6px}
+    #preview{height:170px;min-height:0}
+    .preview-tip{margin:8px 0 0;font-size:14px}
+  }
+  @media(max-width:900px){
+    .play{display:flex;flex-direction:column;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(30,50,100,.08)}
+    .play .card{display:contents}
+    #lv-title{order:1}.mission{order:2}.result-sample{order:3}#typing-area{order:4}
+    .code-label{order:5}#code{order:6}.btns{order:7}#hintbox{order:8}#feedback{order:9}
+    .preview-title{order:10}.preview-note{order:11}#preview{order:12}.preview-tip{order:13}
+  }
+  .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(30,50,100,.08)}
+  .card h3{margin:0 0 8px;font-size:19px}
+  .mission{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:12px;line-height:1.55}
+  .result-sample{margin:0 0 14px;background:#f0fdf4;border:2px dashed #22c55e;border-radius:10px;padding:10px 12px}
+  .result-sample b{color:#166534}
+  .result-sample iframe{min-height:300px;border:1px solid #bbf7d0;margin-top:8px}
+  .typing{margin-top:10px;background:#fff;border:2px dashed #f59e0b;border-radius:10px;padding:10px 12px}
+  .typing b{color:#92400e}
+  .typing code{display:block;background:#1f2a44;color:#a5f3fc;border-radius:8px;padding:8px 10px;margin:6px 0;font-family:Consolas,"Courier New",monospace;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+  .typing-toggle{display:block;width:100%;border:none;border-radius:8px;padding:10px 14px;background:#f59e0b;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;text-align:center}
+  .typing-toggle:hover{background:#d97706}
+  .typing-body{margin-top:8px}
+  .play{scroll-margin-top:12px}
+  textarea{width:100%;min-height:280px;font-family:Consolas,"Courier New",monospace;font-size:15px;line-height:1.5;padding:12px;border:2px solid #dbe4f5;border-radius:10px;resize:vertical;tab-size:2}
+  textarea:focus{outline:none;border-color:#2563eb}
+  iframe{width:100%;min-height:300px;border:2px dashed #c7d2e8;border-radius:10px;background:#fff}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  button.act{border:none;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .primary{background:#16a34a;color:#fff}.primary:hover{background:#15803d}
+  .hintb{background:#f59e0b;color:#fff}.hintb:hover{background:#d97706}
+  .ghost{background:#eef2f9;color:#1f2a44}.ghost:hover{background:#dbe4f5}
+  .nextb{background:#2563eb;color:#fff}.nextb:hover{background:#1d4ed8}
+  #feedback{margin-top:12px;border-radius:10px;padding:12px 14px;line-height:1.6;display:none}
+  #feedback.ok{display:block;background:#dcfce7;border:1px solid #86efac}
+  #feedback.err{display:block;background:#fee2e2;border:1px solid #fca5a5}
+  #hintbox{margin-top:12px;border-radius:10px;padding:12px 14px;line-height:1.6;display:none;background:#fef9c3;border:1px solid #fde047}
+  #hintbox code{background:#fff;padding:1px 6px;border-radius:5px;font-family:Consolas,monospace}
+  ul.checklist{margin:6px 0 0;padding-left:20px}
+  footer{text-align:center;color:#64748b;padding:18px;font-size:14px}
+  .confetti{font-size:22px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Học HTML - CSS</h1>
+  <p>Vượt 14 màn, tự tay viết code và xem trang web của mình hiện ra ngay!</p>
+  <p>Theo chương trình Tin học 12 — Kết nối tri thức, định hướng Tin học ứng dụng</p>
+  <span class="note">Không cần đăng nhập • Không thu họ tên, lớp hay điểm • Tải lại trang sẽ chơi lại từ đầu</span>
+  <p style="text-align:left">Thầy Phan Thiện Huệ · SĐT: 0382168232 · Email: thayhuetnh@gmail.com</p>
+</header>
+
+<div class="wrap">
+  <div class="scorebar">
+    <b>🏆 Điểm: <span id="score">0</span></b>
+    <div class="progress"><div id="bar"></div></div>
+    <b>⭐ Sao: <span id="stars">0</span>/<span id="maxstars">42</span></b>
+    <b>✅ Đã qua: <span id="passed">0</span>/14 màn</b>
+  </div>
+
+  <h2 class="section">🗺️ Bản đồ màn chơi</h2>
+  <div class="map" id="map"></div>
+
+  <div class="play" id="play-area">
+    <div class="card">
+      <h3 id="lv-title"></h3>
+      <div class="mission" id="lv-mission"></div>
+      <div id="typing-area"></div>
+      <label class="code-label" for="code" style="display:block;margin-top:14px"><b>✍️ Viết code của em ở đây:</b></label>
+      <textarea id="code" spellcheck="false"></textarea>
+      <div class="btns">
+        <button class="act primary" id="btn-check">✔ Kiểm tra</button>
+        <button class="act hintb" id="btn-hint">💡 Gợi ý</button>
+        <button class="act ghost" id="btn-reset">↺ Làm lại màn này</button>
+        <button class="act nextb" id="btn-next" style="display:none">Màn tiếp theo ➜</button>
+      </div>
+      <div id="hintbox"></div>
+      <div id="feedback"></div>
+    </div>
+    <div class="card">
+      <div class="result-sample" id="result-sample">
+        <b>🌟 Kết quả hiển thị sau khi em thực hiện đúng yêu cầu:</b>
+        <iframe id="sample-preview" sandbox="" title="Kết quả hiển thị mẫu"></iframe>
+      </div>
+      <h3 class="preview-title">👀 Trang web của em</h3>
+      <p class="preview-note" style="margin:0 0 10px;color:#64748b">Kết quả hiển thị trực tiếp khi em gõ code — đối chiếu với khung kết quả mẫu ở ngay phía trên:</p>
+      <iframe id="preview" sandbox="" title="Xem trước trang web"></iframe>
+      <p class="preview-tip" style="color:#64748b;line-height:1.55">Mẹo: sửa một chữ trong code rồi nhìn sang đây, em sẽ thấy trang web thay đổi ngay. Đó chính là cách các nhà phát triển web làm việc!</p>
+    </div>
+  </div>
+</div>
+
+<footer>Học HTML - CSS • Tin học 12 • Chúc em vượt hết 14 màn và tự thiết kế được trang web của riêng mình!</footer>
+
+<script>
+"use strict";
+/* ---------- Hàm hỗ trợ chấm ---------- */
+function parseDoc(code){ return new DOMParser().parseFromString(code,"text/html"); }
+function cssText(doc){ return Array.from(doc.querySelectorAll("style")).map(s=>s.textContent).join("\n"); }
+function normCss(css){ return css.toLowerCase().replace(/\s+/g,""); }
+function hasCss(css,selector,prop){
+  const c=normCss(css), sel=normCss(selector);
+  const i=c.indexOf(sel+"{"); if(i<0) return false;
+  const j=c.indexOf("}",i); if(j<0) return false;
+  return c.slice(i,j).includes(prop.toLowerCase()+":");
+}
+function tagText(doc,tag){ const el=doc.querySelector(tag); return el?el.textContent.trim():""; }
+function count(doc,sel){ return doc.querySelectorAll(sel).length; }
+
+/* ---------- 14 màn chơi ---------- */
+const LEVELS=[
+{id:1,bai:"Bài 8. Định dạng văn bản",ten:"Tiêu đề đầu tiên",
+ mission:"Tạo tiêu đề lớn nhất bằng thẻ <b>&lt;h1&gt;</b> với nội dung <b>Trang web của em</b>.",
+ starter:"<!DOCTYPE html>\n<html>\n<head><title>Trang của em</title></head>\n<body>\n  <!-- Viết tiêu đề h1 ở đây -->\n</body>\n</html>",
+ hints:["Tiêu đề lớn nhất dùng thẻ <code>&lt;h1&gt;...&lt;/h1&gt;</code>.","Viết: <code>&lt;h1&gt;Trang web của em&lt;/h1&gt;</code> ở giữa cặp thẻ body."],
+ checks:[{label:"Có thẻ h1",test:d=>count(d,"h1")>=1},
+         {label:"Nội dung h1 là “Trang web của em”",test:d=>tagText(d,"h1")==="Trang web của em"}]},
+
+{id:2,bai:"Bài 8. Định dạng văn bản",ten:"Đoạn văn nổi bật",
+ mission:"Viết một đoạn văn bằng thẻ <b>&lt;p&gt;</b> giới thiệu bản thân, trong đoạn có một từ được <b>in đậm</b> bằng thẻ &lt;strong&gt; và một từ <i>in nghiêng</i> bằng thẻ &lt;em&gt;.",
+ starter:"<!DOCTYPE html>\n<html>\n<head><title>Giới thiệu</title></head>\n<body>\n  <h1>Giới thiệu bản thân</h1>\n  <!-- Viết đoạn văn p ở đây -->\n</body>\n</html>",
+ hints:["Đoạn văn nằm trong <code>&lt;p&gt;...&lt;/p&gt;</code>.","In đậm: <code>&lt;strong&gt;từ&lt;/strong&gt;</code>, in nghiêng: <code>&lt;em&gt;từ&lt;/em&gt;</code>, đặt bên trong đoạn p."],
+ checks:[{label:"Có đoạn văn p có nội dung",test:d=>tagText(d,"p").length>=5},
+         {label:"Có thẻ strong in đậm trong đoạn văn",test:d=>count(d,"p strong")>=1},
+         {label:"Có thẻ em in nghiêng trong đoạn văn",test:d=>count(d,"p em")>=1}]},
+
+{id:3,bai:"Bài 9. Tạo danh sách, bảng",ten:"Danh sách môn yêu thích",
+ mission:"Tạo danh sách không thứ tự bằng thẻ <b>&lt;ul&gt;</b> gồm ít nhất <b>3 môn học</b> em yêu thích, mỗi môn là một thẻ &lt;li&gt;.",
+ starter:"<!DOCTYPE html>\n<html>\n<head><title>Môn yêu thích</title></head>\n<body>\n  <h1>Môn học em yêu thích</h1>\n  <!-- Tạo danh sách ul ở đây -->\n</body>\n</html>",
+ hints:["Danh sách không thứ tự: <code>&lt;ul&gt;</code> chứa các <code>&lt;li&gt;</code>.","Ví dụ: <code>&lt;ul&gt;&lt;li&gt;Tin học&lt;/li&gt;&lt;li&gt;Toán&lt;/li&gt;&lt;li&gt;Văn&lt;/li&gt;&lt;/ul&gt;</code>"],
+ checks:[{label:"Có thẻ ul",test:d=>count(d,"ul")>=1},
+         {label:"Có ít nhất 3 thẻ li trong ul",test:d=>count(d,"ul li")>=3},
+         {label:"Các mục li đều có nội dung",test:d=>Array.from(d.querySelectorAll("ul li")).every(li=>li.textContent.trim().length>0)}]},
+
+{id:4,bai:"Bài 9. Tạo danh sách, bảng",ten:"Bảng thời khóa biểu",
+ mission:"Tạo một bảng bằng thẻ <b>&lt;table&gt;</b> có ít nhất <b>2 hàng</b> (thẻ &lt;tr&gt;), mỗi hàng có ít nhất <b>2 ô</b> (thẻ &lt;td&gt; hoặc &lt;th&gt;).",
+ starter:"<!DOCTYPE html>\n<html>\n<head><title>Thời khóa biểu</title></head>\n<body>\n  <h1>Thời khóa biểu</h1>\n  <!-- Tạo bảng table ở đây -->\n</body>\n</html>",
+ hints:["Bảng gồm các hàng <code>&lt;tr&gt;</code>, mỗi hàng gồm các ô <code>&lt;td&gt;</code>.","Ví dụ: <code>&lt;table border=\"1\"&gt;&lt;tr&gt;&lt;td&gt;Thứ 2&lt;/td&gt;&lt;td&gt;Tin học&lt;/td&gt;&lt;/tr&gt;...&lt;/table&gt;</code>"],
+ checks:[{label:"Có thẻ table",test:d=>count(d,"table")>=1},
+         {label:"Bảng có ít nhất 2 hàng tr",test:d=>count(d,"table tr")>=2},
+         {label:"Mỗi hàng có ít nhất 2 ô td/th",test:d=>Array.from(d.querySelectorAll("table tr")).every(tr=>tr.querySelectorAll("td,th").length>=2)}]},
+
+{id:5,bai:"Bài 10. Tạo liên kết",ten:"Cánh cửa liên kết",
+ mission:"Tạo một liên kết bằng thẻ <b>&lt;a&gt;</b> dẫn tới địa chỉ <b>https://www.google.com</b> với chữ hiển thị là <b>Tìm kiếm</b>.",
+ starter:"<!DOCTYPE html>\n<html>\n<head><title>Liên kết</title></head>\n<body>\n  <h1>Liên kết hữu ích</h1>\n  <!-- Tạo liên kết a ở đây -->\n</body>\n</html>",
+ hints:["Liên kết dùng thẻ <code>&lt;a href=\"địa chỉ\"&gt;chữ hiển thị&lt;/a&gt;</code>.","Viết: <code>&lt;a href=\"https://www.google.com\"&gt;Tìm kiếm&lt;/a&gt;</code>"],
+ checks:[{label:"Có thẻ a",test:d=>count(d,"a")>=1},
+         {label:"Thuộc tính href dẫn tới https://www.google.com",test:d=>Array.from(d.querySelectorAll("a")).some(a=>(a.getAttribute("href")||"").replace(/\/$/,"")==="https://www.google.com")},
+         {label:"Chữ hiển thị của liên kết là “Tìm kiếm”",test:d=>Array.from(d.querySelectorAll("a")).some(a=>a.textContent.trim()==="Tìm kiếm")}]},
+
+{id:6,bai:"Bài 11. Chèn tệp đa phương tiện và khung nội tuyến",ten:"Chèn hình ảnh",
+ mission:"Chèn một hình ảnh bằng thẻ <b>&lt;img&gt;</b> có thuộc tính <b>src</b> (đường dẫn ảnh) và thuộc tính <b>alt</b> mô tả ảnh. Em có thể dùng đường dẫn ảnh bất kỳ, ví dụ <b>anh.jpg</b>.",
+ starter:"<!DOCTYPE html>\n<html>\n<head><title>Hình ảnh</title></head>\n<body>\n  <h1>Ảnh của em</h1>\n  <!-- Chèn ảnh img ở đây -->\n</body>\n</html>",
+ hints:["Thẻ ảnh không có thẻ đóng: <code>&lt;img src=\"...\" alt=\"...\"&gt;</code>.","Ví dụ: <code>&lt;img src=\"anh.jpg\" alt=\"Ảnh phong cảnh\"&gt;</code>. Thuộc tính alt giúp hiện chữ mô tả khi ảnh không tải được."],
+ checks:[{label:"Có thẻ img",test:d=>count(d,"img")>=1},
+         {label:"Ảnh có thuộc tính src",test:d=>Array.from(d.querySelectorAll("img")).some(i=>(i.getAttribute("src")||"").trim().length>0)},
+         {label:"Ảnh có thuộc tính alt mô tả",test:d=>Array.from(d.querySelectorAll("img")).some(i=>(i.getAttribute("alt")||"").trim().length>0)}]},
+
+{id:7,bai:"Bài 12. Tạo biểu mẫu",ten:"Biểu mẫu đăng ký",
+ mission:"Tạo biểu mẫu bằng thẻ <b>&lt;form&gt;</b> gồm: một ô nhập họ tên (thẻ &lt;input&gt;), một ô nhập email (input type=\"email\") và một nút gửi (button hoặc input type=\"submit\").",
+ starter:"<!DOCTYPE html>\n<html>\n<head><title>Đăng ký</title></head>\n<body>\n  <h1>Đăng ký câu lạc bộ</h1>\n  <!-- Tạo biểu mẫu form ở đây -->\n</body>\n</html>",
+ hints:["Biểu mẫu nằm trong <code>&lt;form&gt;...&lt;/form&gt;</code>, ô nhập là <code>&lt;input&gt;</code>.","Ví dụ: <code>&lt;input type=\"text\" placeholder=\"Họ tên\"&gt;</code>, <code>&lt;input type=\"email\" placeholder=\"Email\"&gt;</code>, <code>&lt;button&gt;Gửi&lt;/button&gt;</code>."],
+ checks:[{label:"Có thẻ form",test:d=>count(d,"form")>=1},
+         {label:"Có ô nhập họ tên (input)",test:d=>count(d,"form input")>=2},
+         {label:"Có ô nhập email type=\"email\"",test:d=>count(d,'form input[type="email"]')>=1},
+         {label:"Có nút gửi",test:d=>count(d,"form button")+count(d,'form input[type="submit"]')>=1}]},
+
+{id:8,bai:"Bài 13. Khái niệm, vai trò của CSS",ten:"CSS đầu tiên",
+ mission:"Dùng thẻ <b>&lt;style&gt;</b> trong phần head để đặt <b>màu chữ xanh dương (blue)</b> cho đoạn văn &lt;p&gt;. Trang đã có sẵn một đoạn văn, em chỉ cần viết CSS.",
+ starter:"<!DOCTYPE html>\n<html>\n<head>\n  <title>CSS đầu tiên</title>\n  <style>\n    /* Viết CSS cho p ở đây */\n  </style>\n</head>\n<body>\n  <p>Đoạn văn này sẽ có màu xanh dương.</p>\n</body>\n</html>",
+ hints:["CSS gồm bộ chọn và thuộc tính: <code>p { color: blue; }</code>.","Đặt dòng <code>p { color: blue; }</code> vào giữa cặp thẻ style."],
+ checks:[{label:"Có thẻ style chứa CSS",test:(d,c)=>c.trim().length>0},
+         {label:"Bộ chọn p có thuộc tính color",test:(d,c)=>hasCss(c,"p","color")},
+         {label:"Màu chữ là blue",test:(d,c)=>normCss(c).includes("color:blue")}]},
+
+{id:9,bai:"Bài 14. Định dạng văn bản bằng CSS",ten:"Chữ đẹp hơn",
+ mission:"Dùng CSS định dạng tiêu đề <b>&lt;h1&gt;</b>: đặt <b>cỡ chữ (font-size)</b> và <b>căn giữa (text-align: center)</b>.",
+ starter:"<!DOCTYPE html>\n<html>\n<head>\n  <title>Chữ đẹp</title>\n  <style>\n    /* Viết CSS cho h1 ở đây */\n  </style>\n</head>\n<body>\n  <h1>Tiêu đề căn giữa</h1>\n</body>\n</html>",
+ hints:["Cỡ chữ: <code>font-size: 36px;</code>. Căn giữa: <code>text-align: center;</code>.","Ví dụ: <code>h1 { font-size: 36px; text-align: center; }</code>"],
+ checks:[{label:"Bộ chọn h1 có font-size",test:(d,c)=>hasCss(c,"h1","font-size")},
+         {label:"Bộ chọn h1 có text-align: center",test:(d,c)=>hasCss(c,"h1","text-align")&&normCss(c).includes("text-align:center")}]},
+
+{id:10,bai:"Bài 15. Tạo màu cho chữ và nền",ten:"Nền màu rực rỡ",
+ mission:"Dùng CSS đặt <b>màu nền (background-color)</b> cho thẻ &lt;body&gt; và <b>màu chữ (color)</b> cho tiêu đề &lt;h1&gt;, màu tùy em chọn.",
+ starter:"<!DOCTYPE html>\n<html>\n<head>\n  <title>Màu sắc</title>\n  <style>\n    /* Viết CSS ở đây */\n  </style>\n</head>\n<body>\n  <h1>Trang web nhiều màu</h1>\n  <p>Em hãy chọn màu nền và màu chữ thật hài hòa.</p>\n</body>\n</html>",
+ hints:["Màu nền: <code>background-color: lightyellow;</code> cho body.","Ví dụ: <code>body { background-color: lightyellow; } h1 { color: darkorange; }</code>"],
+ checks:[{label:"body có background-color",test:(d,c)=>hasCss(c,"body","background-color")},
+         {label:"h1 có color",test:(d,c)=>hasCss(c,"h1","color")}]},
+
+{id:11,bai:"Bài 16. Định dạng khung",ten:"Đóng khung nội dung",
+ mission:"Dùng CSS đóng khung cho khối <b>&lt;div&gt;</b>: có <b>đường viền (border)</b> và <b>khoảng đệm trong (padding)</b> để nội dung không dính sát viền.",
+ starter:"<!DOCTYPE html>\n<html>\n<head>\n  <title>Đóng khung</title>\n  <style>\n    /* Viết CSS cho div ở đây */\n  </style>\n</head>\n<body>\n  <div>Đây là nội dung trong khung. Em hãy đóng khung cho nó thật đẹp!</div>\n</body>\n</html>",
+ hints:["Đường viền: <code>border: 2px solid green;</code>. Khoảng đệm: <code>padding: 16px;</code>.","Ví dụ: <code>div { border: 2px solid green; padding: 16px; }</code>"],
+ checks:[{label:"div có border",test:(d,c)=>hasCss(c,"div","border")},
+         {label:"div có padding",test:(d,c)=>hasCss(c,"div","padding")}]},
+
+{id:12,bai:"Bài 17. Các mức ưu tiên của bộ chọn",ten:"Lớp nổi bật",
+ mission:"Tạo một đoạn văn có <b>class=\"noi-bat\"</b>, rồi dùng bộ chọn lớp <b>.noi-bat</b> trong CSS để đặt màu chữ đỏ (red) cho đoạn văn đó.",
+ starter:"<!DOCTYPE html>\n<html>\n<head>\n  <title>Lớp nổi bật</title>\n  <style>\n    /* Viết CSS cho .noi-bat ở đây */\n  </style>\n</head>\n<body>\n  <!-- Tạo đoạn văn có class noi-bat ở đây -->\n  <p>Đoạn văn bình thường.</p>\n</body>\n</html>",
+ hints:["Gắn lớp: <code>&lt;p class=\"noi-bat\"&gt;Nội dung nổi bật&lt;/p&gt;</code>.","Bộ chọn lớp bắt đầu bằng dấu chấm: <code>.noi-bat { color: red; }</code>"],
+ checks:[{label:"Có phần tử mang class noi-bat",test:d=>count(d,".noi-bat")>=1},
+         {label:"Bộ chọn .noi-bat có thuộc tính color",test:(d,c)=>hasCss(c,".noi-bat","color")},
+         {label:"Màu chữ là red",test:(d,c)=>normCss(c).includes("color:red")}]},
+
+{id:13,bai:"Bài 17. Các mức ưu tiên của bộ chọn",ten:"Định danh duy nhất",
+ mission:"Tạo tiêu đề &lt;h1&gt; có <b>id=\"tieu-de\"</b>, rồi dùng bộ chọn định danh <b>#tieu-de</b> trong CSS để đặt màu chữ tím (purple). Nhớ: id là duy nhất, chỉ dùng cho một phần tử.",
+ starter:"<!DOCTYPE html>\n<html>\n<head>\n  <title>Định danh</title>\n  <style>\n    /* Viết CSS cho #tieu-de ở đây */\n  </style>\n</head>\n<body>\n  <!-- Tạo h1 có id tieu-de ở đây -->\n</body>\n</html>",
+ hints:["Gắn định danh: <code>&lt;h1 id=\"tieu-de\"&gt;Tiêu đề của em&lt;/h1&gt;</code>.","Bộ chọn định danh bắt đầu bằng dấu thăng: <code>#tieu-de { color: purple; }</code>"],
+ checks:[{label:"Có phần tử mang id tieu-de",test:d=>count(d,"#tieu-de")>=1},
+         {label:"Bộ chọn #tieu-de có thuộc tính color",test:(d,c)=>hasCss(c,"#tieu-de","color")},
+         {label:"Màu chữ là purple",test:(d,c)=>normCss(c).includes("color:purple")}]},
+
+{id:14,bai:"Bài 18. Thực hành tổng hợp thiết kế trang web",ten:"🏆 Thử thách tổng hợp",
+ mission:"Thiết kế trang giới thiệu câu lạc bộ của em gồm đủ: <b>tiêu đề h1</b>, <b>đoạn văn p</b>, <b>danh sách ul ít nhất 3 mục</b>, <b>một liên kết a</b>, và CSS đặt <b>màu nền cho body</b> cùng <b>màu chữ cho h1</b>. Đây là màn cuối, cố lên!",
+ starter:"<!DOCTYPE html>\n<html>\n<head>\n  <title>Câu lạc bộ của em</title>\n  <style>\n    /* Viết CSS ở đây */\n  </style>\n</head>\n<body>\n  <!-- Thiết kế trang của em ở đây -->\n</body>\n</html>",
+ hints:["Ghép lại những gì em đã học: h1, p, ul/li và a.","CSS: <code>body { background-color: ...; } h1 { color: ...; }</code>. Kiểm tra đủ 6 tiêu chí rồi bấm Kiểm tra."],
+ checks:[{label:"Có tiêu đề h1 có nội dung",test:d=>tagText(d,"h1").length>0},
+         {label:"Có đoạn văn p có nội dung",test:d=>tagText(d,"p").length>=5},
+         {label:"Có danh sách ul ít nhất 3 mục",test:d=>count(d,"ul li")>=3},
+         {label:"Có liên kết a với href",test:d=>Array.from(d.querySelectorAll("a")).some(a=>(a.getAttribute("href")||"").trim().length>0)},
+         {label:"CSS đặt màu nền cho body",test:(d,c)=>hasCss(c,"body","background-color")},
+         {label:"CSS đặt màu chữ cho h1",test:(d,c)=>hasCss(c,"h1","color")}]}
+];
+
+
+/* Nội dung chính xác học sinh cần gõ lại, hiển thị ngay trên đề bài */
+const TYPING=[
+["<h1>Trang web của em</h1>"],
+["<p>Em là học sinh lớp 12, em rất <strong>yêu thích</strong> môn <em>Tin học</em>.</p>"],
+["<ul>","  <li>Tin học</li>","  <li>Toán</li>","  <li>Ngữ văn</li>","</ul>"],
+['<table border="1">',"  <tr><td>Thứ 2</td><td>Tin học</td></tr>","  <tr><td>Thứ 3</td><td>Toán</td></tr>","</table>"],
+['<a href="https://www.google.com">Tìm kiếm</a>'],
+['<img src="anh.jpg" alt="Ảnh phong cảnh">'],
+["<form>",'  <input type="text" placeholder="Họ tên">','  <input type="email" placeholder="Email">',"  <button>Gửi</button>","</form>"],
+["p { color: blue; }"],
+["h1 { font-size: 36px; text-align: center; }"],
+["body { background-color: lightyellow; }","h1 { color: darkorange; }"],
+["div { border: 2px solid green; padding: 16px; }"],
+['<p class="noi-bat">Nội dung nổi bật</p>',".noi-bat { color: red; }"],
+['<h1 id="tieu-de">Tiêu đề của em</h1>',"#tieu-de { color: purple; }"],
+["<h1>Câu lạc bộ Tin học</h1>","<p>Câu lạc bộ của em sinh hoạt vào chiều thứ Bảy hằng tuần.</p>","<ul>","  <li>Lập trình</li>","  <li>Thiết kế web</li>","  <li>Robot</li>","</ul>",'  <a href="https://www.google.com">Tìm kiếm</a>',"body { background-color: lightyellow; }","h1 { color: darkorange; }"]
+];
+
+/* Trang kết quả mẫu khi làm đúng từng màn (khớp nội dung cần gõ) */
+function sampleDoc(head,body){return "<!DOCTYPE html><html><head><meta charset='UTF-8'>"+(head||"")+"</head><body style='font-family:Segoe UI,Arial,sans-serif;margin:14px'>"+body+"</body></html>";}
+const SAMPLES=[
+ sampleDoc("","<h1>Trang web của em</h1>"),
+ sampleDoc("","<h1>Giới thiệu bản thân</h1><p>Em là học sinh lớp 12, em rất <strong>yêu thích</strong> môn <em>Tin học</em>.</p>"),
+ sampleDoc("","<h1>Môn học em yêu thích</h1><ul><li>Tin học</li><li>Toán</li><li>Ngữ văn</li></ul>"),
+ sampleDoc("","<h1>Thời khóa biểu</h1><table border='1'><tr><td>Thứ 2</td><td>Tin học</td></tr><tr><td>Thứ 3</td><td>Toán</td></tr></table>"),
+ sampleDoc("","<h1>Liên kết hữu ích</h1><a href='https://www.google.com'>Tìm kiếm</a>"),
+ sampleDoc("","<h1>Ảnh của em</h1><img src='anh.jpg' alt='Ảnh phong cảnh'>"),
+ sampleDoc("","<h1>Đăng ký câu lạc bộ</h1><form><input type='text' placeholder='Họ tên'> <input type='email' placeholder='Email'> <button>Gửi</button></form>"),
+ sampleDoc("<style>p { color: blue; }</style>","<p>Đoạn văn này sẽ có màu xanh dương.</p>"),
+ sampleDoc("<style>h1 { font-size: 36px; text-align: center; }</style>","<h1>Tiêu đề căn giữa</h1>"),
+ sampleDoc("<style>body { background-color: lightyellow; } h1 { color: darkorange; }</style>","<h1>Trang web nhiều màu</h1><p>Em hãy chọn màu nền và màu chữ thật hài hòa.</p>"),
+ sampleDoc("<style>div { border: 2px solid green; padding: 16px; }</style>","<div>Đây là nội dung trong khung. Em hãy đóng khung cho nó thật đẹp!</div>"),
+ sampleDoc("<style>.noi-bat { color: red; }</style>","<p class='noi-bat'>Nội dung nổi bật</p><p>Đoạn văn bình thường.</p>"),
+ sampleDoc("<style>#tieu-de { color: purple; }</style>","<h1 id='tieu-de'>Tiêu đề của em</h1>"),
+ sampleDoc("<style>body { background-color: lightyellow; } h1 { color: darkorange; }</style>","<h1>Câu lạc bộ Tin học</h1><p>Câu lạc bộ của em sinh hoạt vào chiều thứ Bảy hằng tuần.</p><ul><li>Lập trình</li><li>Thiết kế web</li><li>Robot</li></ul><a href='https://www.google.com'>Tìm kiếm</a>")
+];
+function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ---------- Trạng thái chơi (chỉ trong bộ nhớ trang) ---------- */
+const state={current:0,unlocked:1,passed:new Set(),stars:{},hintsUsed:{}};
+const $=id=>document.getElementById(id);
+
+function renderMap(){
+  const map=$("map"); map.innerHTML="";
+  LEVELS.forEach((lv,i)=>{
+    const b=document.createElement("button");
+    b.className="level-btn"+(state.passed.has(i)?" done":"")+(i===state.current?" current":"");
+    b.disabled=i>=state.unlocked;
+    const st=state.stars[i]||0;
+    b.innerHTML='<span class="num">Màn '+(i+1)+'</span>'+
+      '<span class="bai">'+lv.bai+'</span>'+
+      '<span class="ten">'+(i>=state.unlocked?"🔒 ":state.passed.has(i)?"✅ ":"")+lv.ten+'</span>'+
+      '<span class="stars">'+"★".repeat(st)+"☆".repeat(3-st)+'</span>';
+    b.onclick=()=>loadLevel(i,true);
+    map.appendChild(b);
+  });
+  const totalStars=Object.values(state.stars).reduce((a,b)=>a+b,0);
+  $("stars").textContent=totalStars;
+  $("maxstars").textContent=LEVELS.length*3;
+  $("score").textContent=totalStars*10;
+  $("passed").textContent=state.passed.size;
+  $("bar").style.width=(state.passed.size/LEVELS.length*100)+"%";
+}
+
+function loadLevel(i,scrollToPlay){
+  state.current=i;
+  const lv=LEVELS[i];
+  $("lv-title").textContent="Màn "+(i+1)+": "+lv.ten;
+  $("lv-mission").innerHTML="<b>"+lv.bai+"</b><br>🎯 Yêu cầu: "+lv.mission;
+  $("sample-preview").srcdoc=SAMPLES[i];
+  $("typing-area").innerHTML=
+    '<div class="typing"><button type="button" class="typing-toggle" id="typing-toggle" aria-expanded="false">👀 Bấm để xem gợi ý code cần gõ</button>'+
+    '<div class="typing-body" id="typing-body" style="display:none"><b>⌨️ Gợi ý code cần gõ vào ô làm bài (gõ lại y như mẫu dưới đây):</b>'+
+    TYPING[i].map(t=>"<code>"+esc(t)+"</code>").join("")+"</div></div>";
+  $("typing-toggle").onclick=()=>{
+    const body=$("typing-body"), btn=$("typing-toggle");
+    const show=body.style.display==="none";
+    body.style.display=show?"block":"none";
+    btn.textContent=show?"🙈 Bấm để ẩn gợi ý code cần gõ":"👀 Bấm để xem gợi ý code cần gõ";
+    btn.setAttribute("aria-expanded",show?"true":"false");
+  };
+  $("code").value=lv.starter;
+  $("feedback").className=""; $("feedback").style.display="none";
+  $("hintbox").style.display="none";
+  $("btn-next").style.display="none";
+  updatePreview(); renderMap();
+  if(scrollToPlay){
+    $("play-area").scrollIntoView({behavior:"smooth",block:"start"});
+    setTimeout(()=>$("code").focus({preventScroll:true}),500);
+  }
+}
+
+let timer=null;
+function updatePreview(){ $("preview").srcdoc=$("code").value; }
+$("code").addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(updatePreview,250);});
+$("code").addEventListener("keydown",e=>{
+  if(e.key==="Tab"){e.preventDefault();
+    const t=e.target,s=t.selectionStart;
+    t.setRangeText("  ",s,t.selectionEnd,"end");}
+});
+
+function checkLevel(i,code){
+  const doc=parseDoc(code), css=cssText(doc);
+  return LEVELS[i].checks.map(ch=>({label:ch.label,ok:!!ch.test(doc,css,code)}));
+}
+
+$("btn-check").onclick=()=>{
+  const i=state.current, results=checkLevel(i,$("code").value);
+  const fb=$("feedback");
+  const allOk=results.every(r=>r.ok);
+  const list='<ul class="checklist">'+results.map(r=>"<li>"+(r.ok?"✅":"❌")+" "+r.label+"</li>").join("")+"</ul>";
+  if(allOk){
+    const hints=state.hintsUsed[i]||0;
+    const stars=hints===0?3:hints===1?2:1;
+    if(!state.passed.has(i)||stars>(state.stars[i]||0)) state.stars[i]=stars;
+    state.passed.add(i);
+    if(i+1<LEVELS.length) state.unlocked=Math.max(state.unlocked,i+2);
+    fb.className="ok";
+    fb.innerHTML='<span class="confetti">🎉</span> <b>Xuất sắc! Em đã qua màn '+(i+1)+' và nhận '+"★".repeat(stars)+'</b>'+list+
+      (i===LEVELS.length-1?'<br>🏆 <b>Em đã vượt hết 14 màn!</b> Giờ em đã biết tự thiết kế một trang web HTML - CSS hoàn chỉnh. Hãy thử sáng tạo trang web của riêng mình nhé!':"");
+    $("btn-next").style.display=i+1<LEVELS.length?"":"none";
+  }else{
+    fb.className="err";
+    fb.innerHTML="<b>Gần được rồi! Em còn thiếu:</b>"+list+"<br>Em sửa lại code rồi bấm Kiểm tra lần nữa nhé. Cần thì bấm 💡 Gợi ý.";
+    $("btn-next").style.display="none";
+  }
+  fb.style.display="block";
+  renderMap();
+};
+
+$("btn-hint").onclick=()=>{
+  const i=state.current, lv=LEVELS[i];
+  const used=state.hintsUsed[i]||0;
+  const idx=Math.min(used,lv.hints.length-1);
+  state.hintsUsed[i]=used+1;
+  const hb=$("hintbox");
+  hb.innerHTML="💡 <b>Gợi ý "+(idx+1)+"/"+lv.hints.length+":</b> "+lv.hints[idx];
+  hb.style.display="block";
+};
+
+$("btn-reset").onclick=()=>{ loadLevel(state.current); };
+$("btn-next").onclick=()=>{ if(state.current+1<LEVELS.length) loadLevel(state.current+1,true); };
+
+loadLevel(0);
+</script>
+</body>
+</html>
