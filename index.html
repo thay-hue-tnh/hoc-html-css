@@ -80,11 +80,21 @@
   <h1>Học HTML - CSS</h1>
   <p>Vượt 16 màn, tự tay viết code và xem trang web của mình hiện ra ngay!</p>
   <p>Theo chương trình Tin học 12 — Kết nối tri thức, định hướng Tin học ứng dụng</p>
-  <span class="note">Không cần đăng nhập • Không thu họ tên, lớp hay điểm • Tải lại trang sẽ chơi lại từ đầu</span>
+  <span class="note">Không cần đăng nhập • Điền họ tên, lớp rồi làm bài • Kết quả gửi về cho giáo viên (kết quả tham khảo)</span>
   <p style="text-align:left">Thầy Phan Thiện Huệ · SĐT: 0382168232 · Email: thayhuetnh@gmail.com</p>
 </header>
 
 <div class="wrap">
+  <div class="card" style="margin-bottom:14px">
+    <b>Thông tin học sinh</b>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
+      <label>Họ tên <input id="hs-ten" type="text" autocomplete="name" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></label>
+      <label>Lớp <input id="hs-lop" type="text" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;width:110px"></label>
+      <button class="act primary" id="btn-send" type="button">Gửi kết quả cho giáo viên</button>
+    </div>
+    <p id="send-status" style="margin:8px 0 0;color:#475569">Điền họ tên, lớp trước khi làm. Hoàn thành đủ 16 màn, kết quả tự gửi; em cũng có thể bấm nút gửi bất cứ lúc nào. Kết quả tham khảo, giáo viên duyệt lại.</p>
+  </div>
+
   <div class="scorebar">
     <b>🏆 Điểm: <span id="score">0</span></b>
     <div class="progress"><div id="bar"></div></div>
@@ -399,7 +409,7 @@ function checkLevel(i,code){
   return LEVELS[i].checks.map(ch=>({label:ch.label,ok:!!ch.test(doc,css,code)}));
 }
 
-$("btn-check").onclick=()=>{
+$("btn-check").onclick=()=>{ if(!identityOk()) return;
   const i=state.current, results=checkLevel(i,$("code").value);
   const fb=$("feedback");
   const allOk=results.every(r=>r.ok);
@@ -408,7 +418,7 @@ $("btn-check").onclick=()=>{
     const hints=state.hintsUsed[i]||0;
     const stars=hints===0?3:hints===1?2:1;
     if(!state.passed.has(i)||stars>(state.stars[i]||0)) state.stars[i]=stars;
-    state.passed.add(i);
+    state.passed.add(i); if(state.passed.size===LEVELS.length) setTimeout(()=>sendResult(true),300);
     if(i+1<LEVELS.length) state.unlocked=Math.max(state.unlocked,i+2);
     fb.className="ok";
     fb.innerHTML='<span class="confetti">🎉</span> <b>Xuất sắc! Em đã qua màn '+(i+1)+' và nhận '+"★".repeat(stars)+'</b>'+list+
@@ -435,6 +445,37 @@ $("btn-hint").onclick=()=>{
 
 $("btn-reset").onclick=()=>{ loadLevel(state.current); };
 $("btn-next").onclick=()=>{ if(state.current+1<LEVELS.length) loadLevel(state.current+1,true); };
+
+/* ---------- Gửi kết quả về Google Sheet của giáo viên ---------- */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxX0Yx_ejSnCxH56i3pwbIc2-bxGGN032dVqaoE9YmYxMK4M1dCdUOhGlPnzRLcwPs/exec"; // Thầy dán URL /exec của Apps Script vào đây
+const startTime = Date.now();
+let lastSentSignature = "";
+function identityOk(){
+  const ten=$("hs-ten").value.trim(), lop=$("hs-lop").value.trim();
+  if(!ten||!lop){ $("send-status").textContent="Em điền họ tên và lớp trước khi làm bài nhe."; (!ten?$("hs-ten"):$("hs-lop")).focus(); return null; }
+  return {ten,lop};
+}
+async function sendResult(auto){
+  const id=identityOk(); if(!id) return false;
+  const totalStars=Object.values(state.stars).reduce((a,b)=>a+b,0);
+  const detail=LEVELS.map((lv,i)=>"Màn "+(i+1)+":"+(state.passed.has(i)?("đạt "+(state.stars[i]||0)+" sao"):"chưa đạt")).join("; ");
+  const payload={hoTen:id.ten,lop:id.lop,soManDaQua:state.passed.size,tongMan:LEVELS.length,
+    diem:totalStars*10,sao:totalStars,toiDaSao:LEVELS.length*3,
+    thoiGianGiay:Math.round((Date.now()-startTime)/1000),chiTiet:detail,
+    thoiDiem:new Date().toISOString(),tuDong:!!auto};
+  const sig=JSON.stringify([id.ten,id.lop,payload.soManDaQua,payload.diem,payload.sao,detail]);
+  if(sig===lastSentSignature){ $("send-status").textContent="Kết quả này đã gửi rồi, em làm thêm để cải thiện điểm rồi gửi lại nhe."; return true; }
+  if(!SHEET_URL.startsWith("https://")){ $("send-status").textContent="Trang chưa gắn địa chỉ nhận kết quả, em báo giáo viên nhe."; return false; }
+  $("btn-send").disabled=true; $("send-status").textContent="Đang gửi kết quả...";
+  try{
+    await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});
+    lastSentSignature=sig;
+    $("send-status").textContent="Đã gửi kết quả: "+payload.soManDaQua+"/16 màn, "+payload.diem+" điểm, "+payload.sao+" sao. Kết quả tham khảo, giáo viên duyệt lại.";
+    return true;
+  }catch(e){ $("send-status").textContent="Chưa gửi được, em kiểm tra mạng rồi bấm gửi lại nhe."; return false; }
+  finally{ $("btn-send").disabled=false; }
+}
+$("btn-send").onclick=()=>sendResult(false);
 
 loadLevel(0);
 </script>
