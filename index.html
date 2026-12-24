@@ -80,7 +80,7 @@
   <h1>Học HTML - CSS</h1>
   <p>Vượt 16 màn, tự tay viết code và xem trang web của mình hiện ra ngay!</p>
   <p>Theo chương trình Tin học 12 — Kết nối tri thức, định hướng Tin học ứng dụng</p>
-  <span class="note">Không cần đăng nhập • Điền họ tên, lớp rồi làm bài • Kết quả gửi về cho giáo viên (kết quả tham khảo)</span>
+  <span class="note">Không cần đăng nhập • Điền họ tên, lớp, trường rồi làm bài • Kết quả gửi về cho giáo viên (kết quả tham khảo)</span>
   <p style="text-align:left">Thầy Phan Thiện Huệ · SĐT: 0382168232 · Email: thayhuetnh@gmail.com</p>
 </header>
 
@@ -90,9 +90,10 @@
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
       <label>Họ tên <input id="hs-ten" type="text" autocomplete="name" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></label>
       <label>Lớp <input id="hs-lop" type="text" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;width:110px"></label>
+      <label>Trường <input id="hs-truong" type="text" autocomplete="organization" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px"></label>
       <button class="act primary" id="btn-send" type="button">Gửi kết quả cho giáo viên</button>
     </div>
-    <p id="send-status" style="margin:8px 0 0;color:#475569">Điền họ tên, lớp trước khi làm. Hoàn thành đủ 16 màn, kết quả tự gửi; em cũng có thể bấm nút gửi bất cứ lúc nào. Kết quả tham khảo, giáo viên duyệt lại.</p>
+    <p id="send-status" style="margin:8px 0 0;color:#475569">Điền họ tên, lớp, trường trước khi làm. Hoàn thành đủ 16 màn, kết quả tự gửi; em cũng có thể bấm nút gửi bất cứ lúc nào. Kết quả tham khảo, giáo viên duyệt lại.</p>
   </div>
 
   <div class="scorebar">
@@ -451,19 +452,19 @@ const SHEET_URL = "https://script.google.com/macros/s/AKfycbxX0Yx_ejSnCxH56i3pwb
 const startTime = Date.now();
 let lastSentSignature = "";
 function identityOk(){
-  const ten=$("hs-ten").value.trim(), lop=$("hs-lop").value.trim();
-  if(!ten||!lop){ $("send-status").textContent="Em điền họ tên và lớp trước khi làm bài nhe."; (!ten?$("hs-ten"):$("hs-lop")).focus(); return null; }
-  return {ten,lop};
+  const ten=$("hs-ten").value.trim(), lop=$("hs-lop").value.trim(), truong=$("hs-truong").value.trim();
+  if(!ten||!lop||!truong){ $("send-status").textContent="Em điền họ tên, lớp và trường trước khi làm bài nhe."; (!ten?$("hs-ten"):!lop?$("hs-lop"):$("hs-truong")).focus(); return null; }
+  return {ten,lop,truong};
 }
 async function sendResult(auto){
   const id=identityOk(); if(!id) return false;
   const totalStars=Object.values(state.stars).reduce((a,b)=>a+b,0);
   const detail=LEVELS.map((lv,i)=>"Màn "+(i+1)+":"+(state.passed.has(i)?("đạt "+(state.stars[i]||0)+" sao"):"chưa đạt")).join("; ");
-  const payload={hoTen:id.ten,lop:id.lop,soManDaQua:state.passed.size,tongMan:LEVELS.length,
+  const payload={hoTen:id.ten,lop:id.lop,truong:id.truong,soManDaQua:state.passed.size,tongMan:LEVELS.length,
     diem:totalStars*10,sao:totalStars,toiDaSao:LEVELS.length*3,
     thoiGianGiay:Math.round((Date.now()-startTime)/1000),chiTiet:detail,
     thoiDiem:new Date().toISOString(),tuDong:!!auto};
-  const sig=JSON.stringify([id.ten,id.lop,payload.soManDaQua,payload.diem,payload.sao,detail]);
+  const sig=JSON.stringify([id.ten,id.lop,id.truong,payload.soManDaQua,payload.diem,payload.sao,detail]);
   if(sig===lastSentSignature){ $("send-status").textContent="Kết quả này đã gửi rồi, em làm thêm để cải thiện điểm rồi gửi lại nhe."; return true; }
   if(!SHEET_URL.startsWith("https://")){ $("send-status").textContent="Trang chưa gắn địa chỉ nhận kết quả, em báo giáo viên nhe."; return false; }
   $("btn-send").disabled=true; $("send-status").textContent="Đang gửi kết quả...";
